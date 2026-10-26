@@ -33,7 +33,10 @@ A conversation shows one desktop notification at a time: a newer message there (
 instead of stacking. It is taken away once what it shows is read — in ttyak, in another client, or, for the other
 workspaces of the profile, by their next 30-second check — where the notification server allows it (Linux desktops,
 macOS and Windows). A thread reply's notification stays until that thread is read (reading the conversation does not
-take it away).
+take it away). A huddle's notification goes once the huddle ends or its invitation is withdrawn (answered in another
+client, say), or once the conversation is read in ttyak or another client. One the notification server shows late,
+after ttyak stopped waiting for it (5 seconds), is replaced and taken away all the same if it comes within a minute;
+it plays no ttyak sound.
 
 Notifications from the other workspaces of the profile still arrive, titled with the workspace; clicking one switches
 there ([Profiles and sessions](Profiles-and-sessions#several-workspaces-in-one-profile)). A new version of ttyak is told
@@ -50,8 +53,9 @@ window), and tmux flags the window (neither checked here). Some desktops bring t
 workspace on a bell instead — kitty's default `window_alert_on_bell` with Hyprland's `misc:focus_on_activate = 1` does
 (tried) — and kitty may also beep (`enable_audio_bell`).
 
-The bell never rings while notifications are paused, nor in a terminal that does not report focus. It does ring with
-desktop notifications off.
+The bell never rings while notifications are paused (unless a VIP's message gets through: see
+[VIPs during a pause](#vips-during-a-pause)), nor in a terminal that does not report focus. It does ring with desktop
+notifications off.
 
 ## The sound
 
@@ -70,7 +74,8 @@ A file from before 0.12 with `[audio] sound_volume` keeps its value; saving writ
 ## Do-not-disturb
 
 ttyak's own pause and schedule (F6 → Notifications → Pause notifications and Notification schedule, the same settings
-as in Availability; kept on Slack) always hold notifications back: no notification, no sound, no bell.
+as in Availability; kept on Slack) hold notifications back: no notification, no sound, no bell — all but a VIP's
+message when Slack's VIP setting lets it through ([VIPs during a pause](#vips-during-a-pause)).
 
 With F6 → Notifications → Follow the system's do-not-disturb (`follow_system_dnd`, on by default), ttyak also asks the
 system whether notifications are suppressed before an interruption, whoever plays the sound. These can be asked:
@@ -92,12 +97,28 @@ second, notifications go through. On macOS the system can't be asked (see [macOS
 Switched off, only ttyak's own pause and schedule hold notifications back (tried with swaync's do-not-disturb on: ttyak
 played its sound, swaync held the notification back).
 
+### VIPs during a pause
+
+ttyak follows Slack's rule. Being a VIP never makes a message notify that otherwise wouldn't: the conversation's level,
+a mute and the other rules above still decide first. The one difference: with Slack's **Always allow notifications from
+VIPs** on (in F6 → Notifications, under VIPs, or Slack's Preferences → VIP; off by default; kept on Slack), a message
+that would notify but is held back only by the pause or the schedule gets through when
+
+- its sender is one of your VIPs, and it is a direct message or group DM, or it mentions someone, a user group or a
+  channel (the mention needn't be of you; `@here`, `@channel` and `@everyone` don't count), or
+- it is a message from an app that is one of your VIPs (by its bot user), even without a DM or a mention.
+
+It needs a paid Slack plan, as in Slack: on a free plan the F6 row says so and can't be changed. It holds for the other
+workspaces of the profile too, and follows the setting when it changes elsewhere. A VIP starting a huddle still stays
+quiet during a pause, and the system's do-not-disturb (above) holds VIPs back like everyone else.
+
 ## Settings in F6
 
 F6 → Notifications is the one place for all of this, in this order:
 
 - what notifies you (kept on Slack): This conversation notifies about, Channels notify about (default), Keywords, VIPs
-  (the list; you add or remove one on their profile card)
+  (the list; you add or remove one on their profile card), Always allow notifications from VIPs (Enter turns it on or
+  off: [VIPs during a pause](#vips-during-a-pause))
 - how you are told: Desktop notifications, Sound, Notification sound volume, Bell when not focused, Mark in the tab
   title
 - quiet hours: Pause notifications, Notification schedule, Follow the system's do-not-disturb
@@ -238,7 +259,8 @@ Can't do on macOS:
 ttyak stays a plain program too, with no app id of its own (that would take an installer and a Start menu shortcut),
 so its toasts go out as Windows PowerShell's — they say "Windows PowerShell". F6 and `ttyak ctl check` say when Windows
 has PowerShell's notifications turned off (they would vanish without a trace; tried), and the log says such a toast
-was not shown.
+was not shown. That setting is read in the background, never while a toast goes out: F6 reads "reading…" until the
+first answer.
 
 Each toast carries its conversation as its tag, in a group of its profile's own: two ttyaks on other profiles leave
 each other's alone (tried: two profiles in two Windows Terminal tabs each get their own toast and notification-center
@@ -247,10 +269,10 @@ a new popup), and reading takes it off the screen and out of the notification ce
 
 A click on the toast while it is on screen opens what it showed in ttyak, in NORMAL, and brings the console's window
 forward: Windows Terminal's window (Windows Terminal 1.14 and newer own the hidden window of the console they give
-ttyak; older ones not tried) or conhost's own window is restored when minimised and brought to the foreground; after
-WezTerm's `activate-pane` too (WezTerm on Windows not tried). Windows lets a program take the foreground only in some
-cases (the user's last input went to it, or the program in front allows it); otherwise the window's taskbar button
-flashes instead. Tried at the desktop in Windows Terminal 1.24 and in conhost.
+ttyak; older ones are not supported, see below) or conhost's own window is restored when minimised and brought to the
+foreground; after WezTerm's `activate-pane` too (WezTerm on Windows not tried). Windows lets a program take the
+foreground only in some cases (the user's last input went to it, or the program in front allows it); otherwise the
+window's taskbar button flashes instead. Tried at the desktop in Windows Terminal 1.24 and in conhost.
 
 In Windows Terminal (`WT_SESSION`) ttyak's tab is then selected through UI Automation: the tab titled as ttyak titled
 it (Mark in the tab title on; the read/unread mark may differ). Tried: ttyak's tab behind a cmd tab, Windows Terminal
@@ -285,6 +307,11 @@ is on".
 Tried at the desktop: Do not disturb switched on reads as on (profile 1), and so does Windows 11's automatic one for a
 full-screen app (profile 2, Windows Terminal full screen); under the automatic one the toast went out without sound,
 no banner, filed in the notification center. The same with Do not disturb switched on by hand is not tried yet.
+
+Not supported: Windows Terminal older than 1.14 (it doesn't own the hidden window of the console it gives ttyak, so
+ttyak can't find its window; by the code, not tried). A full-screen ttyak there counts as busy, like any other
+full-screen app, so its toasts go out without sound or the bell; and a click on a toast opens what it showed in ttyak
+but neither brings the window forward nor selects ttyak's tab. Update Windows Terminal.
 
 Can't do on Windows: picking Windows Terminal's tab when it doesn't carry ttyak's title alone (above); a click after
 ttyak let go of the toast (ttyak ended, or 30 minutes passed).
