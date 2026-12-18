@@ -48,12 +48,12 @@ scrolling); a glide under way goes on to the same message and line whatever come
 
 A message whose text runs past 12 lines (code blocks and the text of attachments count; one hidden line is shown
 rather than cut) shows its first 12 and an italic "+N more lines · z to expand" (in the accent colour) under them. Its
-pictures, files, reactions, "Sent using" and reply count always show below. `z` on the selected message shows it
-whole, ending with an italic "z to collapse" row (the key as you bound it; an expanded snippet adds its viewer key: "z
-to collapse · ␣o to view"), and `z` again cuts it; the view keeps the message's top where it is, so you read on
-downward, and ↑ / ↓ read through an expanded message that is taller than the view as they do any tall one. A collapsed
-one is a single step. F6 → Messages & media → Collapse long messages after sets the length (5 to 40 lines, or never).
-The Threads feed and Activity cut their own way.
+pictures, files (a canvas linked in the hidden lines too), reactions, "Sent using" and reply count always show below.
+`z` on the selected message shows it whole, ending with an italic "z to collapse" row (the key as you bound it; an
+expanded snippet adds its viewer key: "z to collapse · ␣o to view"), and `z` again cuts it; the view keeps the message's
+top where it is, so you read on downward, and ↑ / ↓ read through an expanded message that is taller than the view as
+they do any tall one. A collapsed one is a single step. F6 → Messages & media → Collapse long messages after sets the
+length (5 to 40 lines, or never). The Threads feed and Activity cut their own way.
 
 `z` also shows a snippet's text in place of its 5-line preview: the first time it is fetched ("loading…" meanwhile, a
 "could not load" row if it fails), then kept for the session, so cutting and showing it again is instant. In place it
@@ -61,6 +61,17 @@ shows up to 500 lines, then "+N more lines · ␣o to view" for the snippet view
 expanded is kept while you stay: leaving the conversation (another one, or the Threads, Activity or Huddles view), or
 closing the thread, collapses it again. A search hit whose match lies in a message's hidden lines shows that message
 whole.
+
+### Canvases
+
+A canvas in a message shows as `📋 <title>`, in its place in the text (`📋 Canvas` until ttyak has its title) or among
+the files. `␣o` on the message or a click opens it, and so does a link to it (`…/docs/…` in one of your workspaces):
+ttyak fetches it as it is now and shows it in a window of its own, to read. Headings, lists, checklists, quotes, code
+and tables show as such, with people and channels by name; a table's cells wrap inside their columns, and columns
+stand one under the other. A picture or an embedded file in it is one dim line with its name. A click on a link opens
+it; `y` copies the canvas' text, `o` opens the canvas in the browser, Esc closes it ([Keys](Keys#in-dialogs)). When a
+canvas can't be read, the window says why. An edit of your message keeps its canvases, as links. What ttyak can't do
+with canvases: [Not supported yet](Not-supported-yet#the-list).
 
 The open conversation and thread (and the Threads feed, by its timer) are marked read only while the terminal window
 has focus. What comes while it does not stays unread until you are back. This needs a terminal that reports focus
@@ -72,7 +83,7 @@ open.
 ## The status line
 
 On the left, a pill says which mode you are in: NORMAL, INSERT, or the open dialog (JUMP, SEARCH, PREFS, KEYS, MENU,
-REACT, IMAGE, VIDEO, …; THREADS, ACTIVITY or HUDDLES in those views). The modes are explained on [Keys](Keys).
+REACT, IMAGE, VIDEO, CANVAS, …; THREADS, ACTIVITY or HUDDLES in those views). The modes are explained on [Keys](Keys).
 
 Then the unread and mention counts, your status, and a dot for your presence as in Slack: green `● active`, dim
 `○ away`. ttyak keeps you active while it runs, in every workspace of the profile, as Slack's own clients do (no
